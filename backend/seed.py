@@ -1,5 +1,5 @@
-from app import app
-from models import Book, Category, db
+from backend.app import app
+from backend.models import Book, Category, db
 
 
 def seed():

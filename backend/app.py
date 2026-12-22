@@ -18,24 +18,32 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import func, or_
 from werkzeug.utils import secure_filename
 
-from forms import BookForm, CategoryForm, CheckoutForm
-from models import Book, Category, Order, OrderItem, db
+from backend.forms import BookForm, CategoryForm, CheckoutForm
+from backend.models import Book, Category, Order, OrderItem, db
 
 # 1. KHỞI TẠO ỨNG DỤNG & CẤU HÌNH
-BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+INSTANCE_DIR = os.path.join(BASE_DIR, "instance")
 
-app = Flask(__name__, instance_relative_config=True)
+app = Flask(
+    __name__,
+    template_folder="../templates",
+    static_folder="../static",
+    instance_path=INSTANCE_DIR,
+)
 os.makedirs(app.instance_path, exist_ok=True)
 
+db_path = os.path.join(app.instance_path, "bookstore.db").replace("\\", "/")
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "song-huong-bookstore-secret")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL", f"sqlite:///{os.path.join(app.instance_path, 'bookstore.db')}"
+    "DATABASE_URL", f"sqlite:///{db_path}"
 )
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["UPLOAD_FOLDER"] = os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_FOLDER = os.path.join(app.static_folder, "uploads")
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # Tối đa 2 MB
 
-os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 db.init_app(app)
 migrate = Migrate(app, db)
