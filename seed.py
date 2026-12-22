@@ -8,12 +8,18 @@ def seed():
             print("Dữ liệu mẫu đã tồn tại.")
             return
 
-        c_prog = Category(name="Lập trình", description="Sách lập trình ứng dụng và web")
+        c_prog = Category(
+            name="Lập trình", description="Sách lập trình ứng dụng và web"
+        )
         c_db = Category(name="Cơ sở dữ liệu", description="Thiết kế và quản trị CSDL")
         c_tool = Category(name="Công cụ", description="Quản lý mã nguồn và công cụ")
         c_net = Category(name="Mạng", description="Mạng máy tính và truyền thông")
-        c_skill = Category(name="Kỹ năng lập trình", description="Tư duy và thực hành mã sạch")
-        c_design = Category(name="Thiết kế", description="Thiết kế giao diện và trải nghiệm")
+        c_skill = Category(
+            name="Kỹ năng lập trình", description="Tư duy và thực hành mã sạch"
+        )
+        c_design = Category(
+            name="Thiết kế", description="Thiết kế giao diện và trải nghiệm"
+        )
         db.session.add_all([c_prog, c_db, c_tool, c_net, c_skill, c_design])
         db.session.flush()
 

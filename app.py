@@ -3,8 +3,16 @@ import uuid
 from datetime import datetime, timedelta
 from urllib.parse import urlparse
 
-from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
-
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
 from sqlalchemy import func, or_
@@ -12,7 +20,6 @@ from werkzeug.utils import secure_filename
 
 from forms import BookForm, CategoryForm, CheckoutForm
 from models import Book, Category, Order, OrderItem, db
-
 
 # 1. KHỞI TẠO ỨNG DỤNG & CẤU HÌNH
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
@@ -59,7 +66,7 @@ def get_cart_details():
     if not cart:
         return [], 0, 0, 0
 
-    book_ids = [int(bid) for bid in cart.keys() if str(bid).isdigit()]
+    book_ids = [int(bid) for bid in cart if str(bid).isdigit()]
     books = Book.query.filter(Book.id.in_(book_ids)).all()
     book_map = {b.id: b for b in books}
 
@@ -282,7 +289,9 @@ def update_cart(book_id):
         if current_qty + 1 <= book.stock:
             cart[key] = current_qty + 1
         else:
-            flash(f'Sách "{book.title}" chỉ còn {book.stock} cuốn trong kho.', "warning")
+            flash(
+                f'Sách "{book.title}" chỉ còn {book.stock} cuốn trong kho.', "warning"
+            )
     elif action == "dec":
         if current_qty - 1 <= 0:
             del cart[key]
@@ -320,7 +329,10 @@ def checkout():
     items, subtotal, shipping_fee, grand_total = get_cart_details()
 
     if not items:
-        flash("Giỏ hàng của bạn đang trống. Vui lòng chọn sách trước khi đặt hàng.", "warning")
+        flash(
+            "Giỏ hàng của bạn đang trống. Vui lòng chọn sách trước khi đặt hàng.",
+            "warning",
+        )
         return redirect(url_for("cart"))
 
     form = CheckoutForm()
@@ -347,7 +359,9 @@ def checkout():
         order = Order(
             customer_name=form.customer_name.data.strip(),
             customer_phone=form.customer_phone.data.strip(),
-            customer_email=form.customer_email.data.strip() if form.customer_email.data else None,
+            customer_email=form.customer_email.data.strip()
+            if form.customer_email.data
+            else None,
             shipping_address=form.shipping_address.data.strip(),
             note=form.note.data.strip() if form.note.data else None,
             payment_method=form.payment_method.data,
@@ -549,7 +563,9 @@ def admin_book_create():
             publish_year=form.publish_year.data,
             price=form.price.data,
             stock=form.stock.data,
-            description=form.description.data.strip() if form.description.data else None,
+            description=form.description.data.strip()
+            if form.description.data
+            else None,
             cover_image=cover_filename,
         )
         db.session.add(book)
@@ -572,7 +588,10 @@ def admin_book_edit(book_id):
 
     if form.validate_on_submit():
         new_cover = None
-        if hasattr(form.cover_image.data, "filename") and form.cover_image.data.filename:
+        if (
+            hasattr(form.cover_image.data, "filename")
+            and form.cover_image.data.filename
+        ):
             try:
                 new_cover = save_cover_image(form.cover_image.data)
             except ValueError as err:
@@ -586,7 +605,9 @@ def admin_book_edit(book_id):
         book.publish_year = form.publish_year.data
         book.price = form.price.data
         book.stock = form.stock.data
-        book.description = form.description.data.strip() if form.description.data else None
+        book.description = (
+            form.description.data.strip() if form.description.data else None
+        )
 
         if new_cover:
             old_cover = book.cover_image
@@ -619,7 +640,9 @@ def admin_categories():
     if form.validate_on_submit():
         category = Category(
             name=form.name.data.strip(),
-            description=form.description.data.strip() if form.description.data else None,
+            description=form.description.data.strip()
+            if form.description.data
+            else None,
         )
         db.session.add(category)
         db.session.commit()

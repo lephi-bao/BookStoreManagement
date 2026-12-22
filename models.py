@@ -1,4 +1,6 @@
 from datetime import datetime
+from typing import ClassVar
+
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
@@ -49,7 +51,7 @@ class Order(db.Model):
     STATUS_COMPLETED = "Hoàn tất"
     STATUS_CANCELLED = "Đã huỷ"
 
-    VALID_TRANSITIONS = {
+    VALID_TRANSITIONS: ClassVar[dict[str, list[str]]] = {
         STATUS_PENDING: [STATUS_SHIPPING, STATUS_CANCELLED],
         STATUS_SHIPPING: [STATUS_COMPLETED, STATUS_CANCELLED],
         STATUS_COMPLETED: [],
@@ -62,7 +64,9 @@ class Order(db.Model):
     customer_email = db.Column(db.String(120), nullable=True)
     shipping_address = db.Column(db.Text, nullable=False)
     note = db.Column(db.Text, nullable=True)
-    payment_method = db.Column(db.String(50), nullable=False, default="Tiền mặt khi nhận hàng")
+    payment_method = db.Column(
+        db.String(50), nullable=False, default="Tiền mặt khi nhận hàng"
+    )
 
     shipping_fee = db.Column(db.Integer, nullable=False, default=20000)
     total_amount = db.Column(db.Integer, nullable=False)
