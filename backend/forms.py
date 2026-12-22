@@ -22,7 +22,7 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from models import Book, Category
+from backend.models import Book, Category
 
 
 class CheckoutForm(FlaskForm):
